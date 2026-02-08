@@ -1,0 +1,66 @@
+Function SelectFolder() As String
+    Dim fd As FileDialog
+    
+    Set fd = Application.FileDialog(msoFileDialogFolderPicker)
+    
+    With fd
+        .Title = "Select a folder that contains images"
+        .AllowMultiSelect = False
+        
+        If .Show = -1 Then   ' user clicked OK
+            SelectFolder = .SelectedItems(1)
+        Else
+            SelectFolder = ""   ' user cancelled
+        End If
+    End With
+End Function
+
+Sub ImportImages()
+    Dim ws As Worksheet
+    Dim folder_path As String
+    Dim image_names As String
+    Dim top_pos As Double
+    Dim left_pos As Double
+    Dim width As Double
+    Dim height As Double
+    Dim row As Double
+    Dim col_letter As String
+    
+    col_letter = "M"
+    row = 4
+    
+    Set ws = ActiveSheet
+    top_pos = ws.Range(col_letter & row).Top
+    left_pos = ws.Range(col_letter & row).Left
+    width = 120
+    height = 120
+    
+    folder_path = SelectFolder()
+    
+    If folder_path = "" Then Exit Sub
+    
+    If Right(folder_path, 1) <> "\" Then
+        folder_path = folder_path & "\"
+    End If
+    
+    image_names = Dir(folder_path & "*.*")
+    
+    Do While image_names <> ""
+        ' Only allow common images types
+        If LCase(image_names) Like "*.jpg" Or _
+            LCase(image_names) Like "*.png" Then
+            
+            ws.OLEObjects.Add _
+                Filename:=folder_path & image_names, _
+                Link:=False, _
+                DisplayAsIcon:=True, _
+                Left:=left_pos, _
+                Top:=top_pos, _
+                width:=width, _
+                height:=height
+            
+            top_pos = top_pos + 130
+        End If
+        image_names = Dir ' Get next file
+    Loop
+End Sub
